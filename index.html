@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ockfeld // iTunes Library Archive (171 Pages)</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --panel: #141414;
+      --border: #2c2c2c;
+      --text: #d8d8d8;
+      --muted: #7a7a7a;
+      --accent: #e09f3e;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand strong {
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, input {
+      background: #0d0d0d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    input[type="number"] {
+      width: 58px;
+      text-align: center;
+      cursor: text;
+    }
+
+    .az-bar {
+      background: #101010;
+      border-bottom: 1px solid var(--border);
+      padding: 5px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .az-bar button {
+      padding: 2px 6px;
+      font-size: 11px;
+      border-color: #222;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+      position: relative;
+      overflow: auto;
+    }
+
+    #status-bar {
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #book-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    #flipbook {
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .page-wrapper {
+      background: #ffffff;
+      border-right: 1px solid #d0d0d0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .page-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .page-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 12px;
+      background: #f4f4f4;
+    }
+
+    footer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-rack {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-rack a {
+      display: inline-block;
+      line-height: 0;
+    }
+
+    .badge-rack img {
+      width: 88px;
+      height: 31px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .footer-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <strong>[ITUNES LIBRARY ARCHIVE]</strong>
+      <span>1,024 ALBUMS // 171 PAGES</span>
+    </div>
+
+    <div class="controls">
+      <button id="btn-first" title="First Page">|&lt;</button>
+      <button id="btn-prev" title="Previous Page (Left Arrow)">&lt; PREV</button>
+      <span>PAGE</span>
+      <input type="number" id="page-input" min="1" max="171" value="1" />
+      <span id="page-total">/ 171</span>
+      <button id="btn-go">GO</button>
+      <button id="btn-next" title="Next Page (Right Arrow)">NEXT &gt;</button>
+      <button id="btn-last" title="Last Page">&gt;|</button>
+      <button id="btn-zoom-out" title="Zoom Out">-</button>
+      <button id="btn-zoom-reset" title="Reset Zoom">100%</button>
+      <button id="btn-zoom-in" title="Zoom In">+</button>
+      <a href="library.pdf" download style="text-decoration:none;">
+        <button type="button">RAW PDF</button>
+      </a>
+    </div>
+  </header>
+
+  <nav class="az-bar" id="az-bar" aria-label="Alphabetical Jump Index"></nav>
+
+  <main>
+    <div id="status-bar">Loading library.pdf...</div>
+    <div id="book-stage">
+      <div id="flipbook"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="badge-rack">
+      <img src="assets/badge-winamp.gif" alt="WINAMP 2.95 ITUNES LIBRARY" />
+      <a href="library.pdf" title="1,024 CD Rips // 171 Pages">
+        <img src="assets/badge-cdr.gif" alt="1,024 CD RIPS 171 PAGES" />
+      </a>
+      <a href="https://ockfeld.github.io/THE-OCKFELD-REPORT/" title="The Ockfeld Report">
+        <img src="assets/badge-ockfeld.gif" alt="THE OCKFELD REPORT" />
+      </a>
+      <img src="assets/badge-notepad.gif" alt="MADE WITH NOTEPAD" />
+      <img src="assets/badge-html99.gif" alt="100% HTML NO TRACKERS SINCE 99" />
+      <img src="assets/badge-crt.gif" alt="BEST VIEWED 1024X768 CRT 60HZ" />
+    </div>
+    <div class="footer-meta">
+      <span>NAVIGATION: CLICK PAGE CORNERS OR USE LEFT / RIGHT ARROW KEYS</span>
+      <span><a href="https://ockfeld.github.io/THE-OCKFELD-REPORT/">THE OCKFELD REPORT</a> // <a href="https://ockfeld.blogspot.com/">THE OCKFELD METHOD</a></span>
+    </div>
+  </footer>
+
+  <!-- PDF.js & StPageFlip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+
+  <script>
+    const PDF_URL = 'library.pdf';
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const ALPHABET_INDEX = [
+      { label: 'A', page: 1 },
+      { label: 'B', page: 11 },
+      { label: 'C', page: 22 },
+      { label: 'D', page: 31 },
+      { label: 'E', page: 39 },
+      { label: 'F', page: 43 },
+      { label: 'G', page: 49 },
+      { label: 'H', page: 54 },
+      { label: 'I', page: 62 },
+      { label: 'J', page: 67 },
+      { label: 'K', page: 69 },
+      { label: 'L', page: 73 },
+      { label: 'M', page: 82 },
+      { label: 'N', page: 94 },
+      { label: 'O', page: 100 },
+      { label: 'P', page: 104 },
+      { label: 'Q', page: 112 },
+      { label: 'R', page: 112 },
+      { label: 'S', page: 120 },
+      { label: 'T', page: 138 },
+      { label: 'U', page: 148 },
+      { label: 'V', page: 151 },
+      { label: 'W', page: 153 },
+      { label: 'Y', page: 158 },
+      { label: 'Z', page: 160 },
+      { label: 'RU/JP/KR', page: 160 },
+      { label: '0-9', page: 167 }
+    ];
+
+    let pdfDoc = null;
+    let pageFlip = null;
+    let totalPages = 171;
+    let currentZoom = 1.0;
+    const renderedPages = new Set();
+    const renderingPages = new Set();
+
+    const statusBar = document.getElementById('status-bar');
+    const flipbookEl = document.getElementById('flipbook');
+    const pageInput = document.getElementById('page-input');
+    const pageTotalEl = document.getElementById('page-total');
+    const bookStage = document.getElementById('book-stage');
+
+    function buildAZBar() {
+      const nav = document.getElementById('az-bar');
+      ALPHABET_INDEX.forEach(item => {
+        const btn = document.createElement('button');
+        btn.textContent = item.label;
+        btn.title = `Jump to ${item.label} (Page ${item.page})`;
+        btn.addEventListener('click', () => {
+          if (pageFlip && item.page <= totalPages) {
+            pageFlip.turnToPage(item.page - 1);
+          }
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    async function renderPdfPage(pageNum) {
+      if (pageNum < 1 || pageNum > totalPages) return;
+      if (renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
+
+      renderingPages.add(pageNum);
+      try {
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1.6 });
+        const wrapper = document.querySelector(`.page-wrapper[data-page="${pageNum}"]`);
+        if (!wrapper) return;
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        wrapper.innerHTML = '';
+        wrapper.appendChild(canvas);
+        renderedPages.add(pageNum);
+      } catch (err) {
+        console.error(`Failed rendering page ${pageNum}:`, err);
+      } finally {
+        renderingPages.delete(pageNum);
+      }
+    }
+
+    function renderNearbyPages(centerIndex) {
+      const current = centerIndex + 1;
+      const windowRange = [
+        current - 2,
+        current - 1,
+        current,
+        current + 1,
+        current + 2,
+        current + 3
+      ];
+      windowRange.forEach(p => renderPdfPage(p));
+    }
+
+    async function initFlipbook() {
+      buildAZBar();
+      try {
+        pdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
+        totalPages = pdfDoc.numPages;
+        pageTotalEl.textContent = `/ ${totalPages}`;
+        pageInput.max = totalPages;
+
+        const firstPage = await pdfDoc.getPage(1);
+        const vp = firstPage.getViewport({ scale: 1 });
+        const aspect = vp.width / vp.height;
+
+        const targetHeight = Math.min(window.innerHeight - 230, 700);
+        const targetWidth = Math.round(targetHeight * aspect);
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 1; i <= totalPages; i++) {
+          const div = document.createElement('div');
+          div.className = 'page-wrapper';
+          div.dataset.page = i;
+          div.innerHTML = `<div class="page-loading">LOADING PAGE ${i}...</div>`;
+          fragment.appendChild(div);
+        }
+        flipbookEl.appendChild(fragment);
+
+        pageFlip = new St.PageFlip(flipbookEl, {
+          width: targetWidth,
+          height: targetHeight,
+          size: 'fixed',
+          minWidth: 280,
+          maxWidth: 650,
+          minHeight: 380,
+          maxHeight: 850,
+          showCover: false,
+          maxShadowOpacity: 0.45,
+          mobileScrollSupport: false,
+          useMouseEvents: true
+        });
+
+        pageFlip.loadFromHTML(document.querySelectorAll('.page-wrapper'));
+
+        pageFlip.on('flip', (e) => {
+          const pageNum = e.data + 1;
+          pageInput.value = pageNum;
+          renderNearbyPages(e.data);
+        });
+
+        renderNearbyPages(0);
+        statusBar.textContent = 'READY // CLICK PAGE CORNERS, DRAG, OR USE ARROWS';
+      } catch (err) {
+        statusBar.textContent =
+          'ERROR: Could not load library.pdf. Ensure index.html and library.pdf are served over HTTP/GitHub Pages.';
+        console.error(err);
+      }
+    }
+
+    document.getElementById('btn-first').addEventListener('click', () => pageFlip?.turnToPage(0));
+    document.getElementById('btn-prev').addEventListener('click', () => pageFlip?.flipPrev());
+    document.getElementById('btn-next').addEventListener('click', () => pageFlip?.flipNext());
+    document.getElementById('btn-last').addEventListener('click', () => pageFlip?.turnToPage(totalPages - 1));
+
+    function jumpToInput() {
+      const val = parseInt(pageInput.value, 10);
+      if (pageFlip && val >= 1 && val <= totalPages) {
+        pageFlip.turnToPage(val - 1);
+      }
+    }
+
+    document.getElementById('btn-go').addEventListener('click', jumpToInput);
+    pageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') jumpToInput();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === pageInput) return;
+      if (e.key === 'ArrowRight') pageFlip?.flipNext();
+      if (e.key === 'ArrowLeft') pageFlip?.flipPrev();
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      currentZoom = Math.min(currentZoom + 0.15, 1.75);
+      bookStage.style.transform = `scale(${currentZoom})`;
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      currentZoom = Math.max(currentZoom - 0.15, 0.7);
+      bookStage.style.transform = `scale(${currentZoom})`;
+    });
+
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      currentZoom = 1.0;
+      bookStage.style.transform = 'scale(1)';
+    });
+
+    initFlipbook();
+  </script>
+</body>
+</html>
