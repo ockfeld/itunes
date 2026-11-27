@@ -118,6 +118,7 @@
       margin-bottom: 10px;
       font-size: 12px;
       color: var(--muted);
+      text-align: center;
     }
 
     #book-stage {
@@ -232,8 +233,14 @@
       <button id="btn-zoom-out" title="Zoom Out">-</button>
       <button id="btn-zoom-reset" title="Reset Zoom">100%</button>
       <button id="btn-zoom-in" title="Zoom In">+</button>
-      <a href="library.pdf" download style="text-decoration:none;">
-        <button type="button">RAW PDF</button>
+      <a href="library_part1.pdf" download style="text-decoration:none;">
+        <button type="button">PDF PT.1</button>
+      </a>
+      <a href="library_part2.pdf" download style="text-decoration:none;">
+        <button type="button">PDF PT.2</button>
+      </a>
+      <a href="library_part3.pdf" download style="text-decoration:none;">
+        <button type="button">PDF PT.3</button>
       </a>
     </div>
   </header>
@@ -241,7 +248,7 @@
   <nav class="az-bar" id="az-bar" aria-label="Alphabetical Jump Index"></nav>
 
   <main>
-    <div id="status-bar">Loading library.pdf...</div>
+    <div id="status-bar">Loading library PDF parts...</div>
     <div id="book-stage">
       <div id="flipbook"></div>
     </div>
@@ -250,7 +257,7 @@
   <footer>
     <div class="badge-rack">
       <img src="assets/badge-winamp.gif" alt="WINAMP 2.95 ITUNES LIBRARY" />
-      <a href="library.pdf" title="1,024 CD Rips // 171 Pages">
+      <a href="library_part1.pdf" title="1,024 CD Rips // 171 Pages (Part 1)">
         <img src="assets/badge-cdr.gif" alt="1,024 CD RIPS 171 PAGES" />
       </a>
       <a href="https://ockfeld.github.io/THE-OCKFELD-REPORT/" title="The Ockfeld Report">
@@ -271,7 +278,13 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
 
   <script>
-    const PDF_URL = 'library.pdf';
+    // Update filenames here if your split PDFs use a different naming scheme
+    const PDF_PARTS = [
+      { id: 'part1', url: 'library_part1.pdf' },
+      { id: 'part2', url: 'library_part2.pdf' },
+      { id: 'part3', url: 'library_part3.pdf' }
+    ];
+
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -305,7 +318,8 @@
       { label: '0-9', page: 167 }
     ];
 
-    let pdfDoc = null;
+    // Maps global 1-based page number -> { doc, localPage }
+    let pageMap = [];
     let pageFlip = null;
     let totalPages = 171;
     let currentZoom = 1.0;
@@ -337,9 +351,12 @@
       if (pageNum < 1 || pageNum > totalPages) return;
       if (renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
 
+      const entry = pageMap[pageNum - 1];
+      if (!entry) return;
+
       renderingPages.add(pageNum);
       try {
-        const page = await pdfDoc.getPage(pageNum);
+        const page = await entry.doc.getPage(entry.localPage);
         const viewport = page.getViewport({ scale: 1.6 });
         const wrapper = document.querySelector(`.page-wrapper[data-page="${pageNum}"]`);
         if (!wrapper) return;
@@ -355,7 +372,7 @@
         wrapper.appendChild(canvas);
         renderedPages.add(pageNum);
       } catch (err) {
-        console.error(`Failed rendering page ${pageNum}:`, err);
+        console.error(`Failed rendering page ${pageNum} (${entry.url} p.${entry.localPage}):`, err);
       } finally {
         renderingPages.delete(pageNum);
       }
@@ -374,15 +391,40 @@
       windowRange.forEach(p => renderPdfPage(p));
     }
 
+    async function loadAllPdfParts() {
+      const loadedParts = [];
+      for (let i = 0; i < PDF_PARTS.length; i++) {
+        const part = PDF_PARTS[i];
+        statusBar.textContent = `Loading ${part.url} (${i + 1}/${PDF_PARTS.length})...`;
+        const doc = await pdfjsLib.getDocument(part.url).promise;
+        loadedParts.push({ ...part, doc, numPages: doc.numPages });
+      }
+
+      pageMap = [];
+      loadedParts.forEach(part => {
+        for (let p = 1; p <= part.numPages; p++) {
+          pageMap.push({
+            doc: part.doc,
+            localPage: p,
+            url: part.url,
+            partId: part.id
+          });
+        }
+      });
+
+      return loadedParts;
+    }
+
     async function initFlipbook() {
       buildAZBar();
       try {
-        pdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
-        totalPages = pdfDoc.numPages;
+        const loadedParts = await loadAllPdfParts();
+        totalPages = pageMap.length;
         pageTotalEl.textContent = `/ ${totalPages}`;
         pageInput.max = totalPages;
 
-        const firstPage = await pdfDoc.getPage(1);
+        const firstEntry = pageMap[0];
+        const firstPage = await firstEntry.doc.getPage(firstEntry.localPage);
         const vp = firstPage.getViewport({ scale: 1 });
         const aspect = vp.width / vp.height;
 
@@ -422,10 +464,13 @@
         });
 
         renderNearbyPages(0);
-        statusBar.textContent = 'READY // CLICK PAGE CORNERS, DRAG, OR USE ARROWS';
+        const partSummary = loadedParts
+          .map((p, idx) => `PT.${idx + 1}: ${p.numPages}P`)
+          .join(' // ');
+        statusBar.textContent = `READY (${partSummary}) // CLICK CORNERS, DRAG, OR USE ARROWS`;
       } catch (err) {
         statusBar.textContent =
-          'ERROR: Could not load library.pdf. Ensure index.html and library.pdf are served over HTTP/GitHub Pages.';
+          'ERROR: Could not load one or more split PDF files (library_part1.pdf, library_part2.pdf, library_part3.pdf). Check filenames and HTTP/GitHub Pages hosting.';
         console.error(err);
       }
     }
