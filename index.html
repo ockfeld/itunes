@@ -396,8 +396,12 @@
       for (let i = 0; i < PDF_PARTS.length; i++) {
         const part = PDF_PARTS[i];
         statusBar.textContent = `Loading ${part.url} (${i + 1}/${PDF_PARTS.length})...`;
-        const doc = await pdfjsLib.getDocument(part.url).promise;
-        loadedParts.push({ ...part, doc, numPages: doc.numPages });
+        try {
+          const doc = await pdfjsLib.getDocument(part.url).promise;
+          loadedParts.push({ ...part, doc, numPages: doc.numPages });
+        } catch (partErr) {
+          throw new Error(`Failed on ${part.url}: ${partErr.message || partErr}`);
+        }
       }
 
       pageMap = [];
@@ -470,7 +474,7 @@
         statusBar.textContent = `READY (${partSummary}) // CLICK CORNERS, DRAG, OR USE ARROWS`;
       } catch (err) {
         statusBar.textContent =
-          'ERROR: Could not load one or more split PDF files (library_part1.pdf, library_part2.pdf, library_part3.pdf). Check filenames and HTTP/GitHub Pages hosting.';
+          `ERROR: ${err.message}. Check filenames, file sizes, and HTTP/GitHub Pages hosting.`;
         console.error(err);
       }
     }
