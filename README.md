@@ -19,13 +19,3 @@ A lightweight, retro-styled interactive flipbook viewer for browsing a 1,024-alb
 ├── library_part3.pdf   # Archive Part 3
 └── favicon.ico         # Browser tab icon
 ```
-
-## Usage
-
-Browsers often block PDF.js from loading local PDFs and web workers when opening `index.html` directly from a folder (`file://`). Host the files over HTTP—either via **GitHub Pages** or a quick local server:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000` in your browser.
