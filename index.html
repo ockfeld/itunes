@@ -147,6 +147,10 @@
       cursor: grab;
     }
 
+    main.can-pan #flipbook {
+      pointer-events: none;
+    }
+
     main.panning,
     main.panning * {
       cursor: grabbing !important;
@@ -357,16 +361,22 @@
     const bookStage = document.getElementById('book-stage');
     const mainStage = document.getElementById('main-stage');
 
+    function isZoomedIn() {
+      return currentZoom > 1.001;
+    }
+
     function applyStageTransform() {
       bookStage.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
-      mainStage.classList.toggle('can-pan', currentZoom > 1.0);
+      mainStage.classList.toggle('can-pan', isZoomedIn());
     }
 
     function setZoom(nextZoom) {
-      currentZoom = Math.min(Math.max(nextZoom, 0.7), 1.75);
-      if (currentZoom <= 1.0) {
+      currentZoom = Math.round(Math.min(Math.max(nextZoom, 0.7), 1.75) * 100) / 100;
+      if (!isZoomedIn()) {
         panX = 0;
         panY = 0;
+        isPanning = false;
+        mainStage.classList.remove('panning');
       }
       applyStageTransform();
     }
@@ -518,10 +528,20 @@
       }
     }
 
+    // Block StPageFlip mouse/click/touch flip actions whenever zoomed above 100%
+    ['mousedown', 'mousemove', 'mouseup', 'click', 'touchstart', 'touchmove', 'touchend'].forEach(evtName => {
+      bookStage.addEventListener(evtName, (e) => {
+        if (isZoomedIn()) {
+          e.stopPropagation();
+        }
+      }, true);
+    });
+
     mainStage.addEventListener('mousedown', (e) => {
-      if (currentZoom <= 1.0 || e.button !== 0) return;
+      if (!isZoomedIn() || e.button !== 0) return;
       if (e.target.closest('button, input, a, #status-bar')) return;
 
+      e.preventDefault();
       isPanning = true;
       panStartX = e.clientX - panX;
       panStartY = e.clientY - panY;
@@ -538,11 +558,12 @@
       applyStageTransform();
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', (e) => {
       if (!isPanning) return;
+      e.stopPropagation();
       isPanning = false;
       mainStage.classList.remove('panning');
-    });
+    }, true);
 
     document.getElementById('btn-first').addEventListener('click', () => pageFlip?.turnToPage(0));
     document.getElementById('btn-prev').addEventListener('click', () => pageFlip?.flipPrev());
