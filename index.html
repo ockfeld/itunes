@@ -22,9 +22,17 @@
     * {
       box-sizing: border-box;
       border-radius: 0 !important;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
 
-    body {
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    html, body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
@@ -32,7 +40,8 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      overflow-x: hidden;
+      height: 100%;
+      overflow: hidden;
     }
 
     header {
@@ -130,7 +139,17 @@
       justify-content: center;
       padding: 18px 12px;
       position: relative;
-      overflow: auto;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    main.can-pan {
+      cursor: grab;
+    }
+
+    main.panning,
+    main.panning * {
+      cursor: grabbing !important;
     }
 
     #status-bar {
@@ -142,20 +161,28 @@
       box-shadow: inset 1px 1px 0 var(--bevel);
       padding: 4px 10px;
       text-align: center;
+      z-index: 2;
     }
 
     #book-stage {
       display: flex;
       justify-content: center;
       align-items: center;
-      transform-origin: top center;
+      transform-origin: center center;
       transition: transform 0.15s ease;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    main.panning #book-stage {
+      transition: none;
     }
 
     #flipbook {
       box-shadow: 0 8px 24px rgba(32, 37, 31, 0.35);
       border: 1px solid var(--border);
       background: #ffffff;
+      overflow: hidden;
     }
 
     .page-wrapper {
@@ -251,7 +278,7 @@
 
   <nav class="az-bar" id="az-bar" aria-label="Alphabetical Jump Index"></nav>
 
-  <main>
+  <main id="main-stage">
     <div id="status-bar">Loading library PDF parts...</div>
     <div id="book-stage">
       <div id="flipbook"></div>
@@ -260,7 +287,7 @@
 
   <footer>
     <div class="footer-meta">
-      <span>NAVIGATION: CLICK PAGE CORNERS OR USE LEFT / RIGHT ARROW KEYS</span>
+      <span>NAVIGATION: CLICK PAGE CORNERS OR USE LEFT / RIGHT ARROW KEYS // DRAG TO PAN WHEN ZOOMED</span>
       <span><a href="https://ockfeld.github.io/THE-OCKFELD-REPORT/">THE OCKFELD REPORT</a> // <a href="https://ockfeld.blogspot.com/">THE OCKFELD METHOD</a></span>
     </div>
   </footer>
@@ -315,6 +342,11 @@
     let pageFlip = null;
     let totalPages = 171;
     let currentZoom = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
     const renderedPages = new Set();
     const renderingPages = new Set();
 
@@ -323,6 +355,21 @@
     const pageInput = document.getElementById('page-input');
     const pageTotalEl = document.getElementById('page-total');
     const bookStage = document.getElementById('book-stage');
+    const mainStage = document.getElementById('main-stage');
+
+    function applyStageTransform() {
+      bookStage.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+      mainStage.classList.toggle('can-pan', currentZoom > 1.0);
+    }
+
+    function setZoom(nextZoom) {
+      currentZoom = Math.min(Math.max(nextZoom, 0.7), 1.75);
+      if (currentZoom <= 1.0) {
+        panX = 0;
+        panY = 0;
+      }
+      applyStageTransform();
+    }
 
     function buildAZBar() {
       const nav = document.getElementById('az-bar');
@@ -471,6 +518,32 @@
       }
     }
 
+    mainStage.addEventListener('mousedown', (e) => {
+      if (currentZoom <= 1.0 || e.button !== 0) return;
+      if (e.target.closest('button, input, a, #status-bar')) return;
+
+      isPanning = true;
+      panStartX = e.clientX - panX;
+      panStartY = e.clientY - panY;
+      mainStage.classList.add('panning');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      const maxOffsetX = Math.max(200, mainStage.clientWidth * 0.5 * currentZoom);
+      const maxOffsetY = Math.max(200, mainStage.clientHeight * 0.5 * currentZoom);
+
+      panX = Math.min(Math.max(e.clientX - panStartX, -maxOffsetX), maxOffsetX);
+      panY = Math.min(Math.max(e.clientY - panStartY, -maxOffsetY), maxOffsetY);
+      applyStageTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isPanning) return;
+      isPanning = false;
+      mainStage.classList.remove('panning');
+    });
+
     document.getElementById('btn-first').addEventListener('click', () => pageFlip?.turnToPage(0));
     document.getElementById('btn-prev').addEventListener('click', () => pageFlip?.flipPrev());
     document.getElementById('btn-next').addEventListener('click', () => pageFlip?.flipNext());
@@ -495,18 +568,17 @@
     });
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
-      currentZoom = Math.min(currentZoom + 0.15, 1.75);
-      bookStage.style.transform = `scale(${currentZoom})`;
+      setZoom(currentZoom + 0.15);
     });
 
     document.getElementById('btn-zoom-out').addEventListener('click', () => {
-      currentZoom = Math.max(currentZoom - 0.15, 0.7);
-      bookStage.style.transform = `scale(${currentZoom})`;
+      setZoom(currentZoom - 0.15);
     });
 
     document.getElementById('btn-zoom-reset').addEventListener('click', () => {
-      currentZoom = 1.0;
-      bookStage.style.transform = 'scale(1)';
+      panX = 0;
+      panY = 0;
+      setZoom(1.0);
     });
 
     initFlipbook();
