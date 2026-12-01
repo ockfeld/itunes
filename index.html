@@ -157,7 +157,9 @@
     }
 
     #status-bar {
-      margin-bottom: 10px;
+      margin-top: 10px;
+      margin-bottom: 0;
+      flex-shrink: 0;
       font-size: 12px;
       color: var(--muted);
       background: var(--subpanel);
@@ -283,10 +285,10 @@
   <nav class="az-bar" id="az-bar" aria-label="Alphabetical Jump Index"></nav>
 
   <main id="main-stage">
-    <div id="status-bar">Loading library PDF parts...</div>
     <div id="book-stage">
       <div id="flipbook"></div>
     </div>
+    <div id="status-bar">Loading library PDF parts...</div>
   </main>
 
   <footer>
