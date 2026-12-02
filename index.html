@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link rel="preload" href="MS-Gothic.woff2" as="font" type="font/woff2" crossorigin />
-  <title>ockfeld // iTunes Library Archive (171 Pages)</title>
+  <title>ockfeld // iTunes Library Archive (170 Pages)</title>
   <style>
     @font-face {
       font-family: "OckfeldMSGothic";
@@ -346,28 +346,28 @@
   <header>
     <div class="brand">
       <strong>[ITUNES LIBRARY ARCHIVE]</strong>
-      <span>1,024 ALBUMS // 171 PAGES</span>
+      <span>1,020 ALBUMS // 170 PAGES</span>
     </div>
 
     <div class="controls">
       <button id="btn-first" title="First Page">|&lt;</button>
       <button id="btn-prev" title="Previous Page (Left Arrow)">&lt; PREV</button>
       <span>PAGE</span>
-      <input type="number" id="page-input" min="1" max="171" value="1" />
-      <span id="page-total">/ 171</span>
+      <input type="number" id="page-input" min="1" max="170" value="1" />
+      <span id="page-total">/ 170</span>
       <button id="btn-go">GO</button>
       <button id="btn-next" title="Next Page (Right Arrow)">NEXT &gt;</button>
       <button id="btn-last" title="Last Page">&gt;|</button>
       <button id="btn-zoom-out" title="Zoom Out">-</button>
       <button id="btn-zoom-reset" title="Reset Zoom">100%</button>
       <button id="btn-zoom-in" title="Zoom In">+</button>
-      <a href="library_part1.pdf" download style="text-decoration:none;">
+      <a href="library_part1_2.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.1</button>
       </a>
-      <a href="library_part2.pdf" download style="text-decoration:none;">
+      <a href="library_part2_2.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.2</button>
       </a>
-      <a href="library_part3.pdf" download style="text-decoration:none;">
+      <a href="library_part3_2.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.3</button>
       </a>
     </div>
@@ -396,9 +396,9 @@
   <script>
     // Update filenames here if your split PDFs use a different naming scheme
     const PDF_PARTS = [
-      { id: 'part1', url: 'library_part1.pdf' },
-      { id: 'part2', url: 'library_part2.pdf' },
-      { id: 'part3', url: 'library_part3.pdf' }
+      { id: 'part1', url: 'library_part1_2.pdf' },
+      { id: 'part2', url: 'library_part2_2.pdf' },
+      { id: 'part3', url: 'library_part3_2.pdf' }
     ];
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -418,7 +418,7 @@
       { label: 'K', page: 69 },
       { label: 'L', page: 73 },
       { label: 'M', page: 82 },
-      { label: 'N', page: 94 },
+      { label: 'N', page: 93 },
       { label: 'O', page: 100 },
       { label: 'P', page: 104 },
       { label: 'Q', page: 112 },
@@ -427,9 +427,9 @@
       { label: 'T', page: 138 },
       { label: 'U', page: 149 },
       { label: 'V', page: 151 },
-      { label: 'W', page: 153 },
+      { label: 'W', page: 152 },
       { label: 'Y', page: 158 },
-      { label: 'Z', page: 160 },
+      { label: 'Z', page: 159 },
       { label: 'RU/JP/KR', page: 160 },
       { label: '0-9', page: 167 }
     ];
@@ -437,7 +437,7 @@
     // Maps global 1-based page number -> { doc, localPage }
     let pageMap = [];
     let pageFlip = null;
-    let totalPages = 171;
+    let totalPages = 170;
     let currentZoom = 1.0;
     let panX = 0;
     let panY = 0;
@@ -672,40 +672,53 @@
       if (!isPanning) return;
       const maxOffsetX = Math.max(200, mainStage.clientWidth * 0.5 * currentZoom);
       const maxOffsetY = Math.max(200, mainStage.clientHeight * 0.5 * currentZoom);
-
       panX = Math.min(Math.max(e.clientX - panStartX, -maxOffsetX), maxOffsetX);
       panY = Math.min(Math.max(e.clientY - panStartY, -maxOffsetY), maxOffsetY);
       applyStageTransform();
     });
 
-    window.addEventListener('mouseup', (e) => {
+    window.addEventListener('mouseup', () => {
       if (!isPanning) return;
-      e.stopPropagation();
       isPanning = false;
       mainStage.classList.remove('panning');
-    }, true);
+    });
 
-    document.getElementById('btn-first').addEventListener('click', () => pageFlip?.turnToPage(0));
-    document.getElementById('btn-prev').addEventListener('click', () => pageFlip?.flipPrev());
-    document.getElementById('btn-next').addEventListener('click', () => pageFlip?.flipNext());
-    document.getElementById('btn-last').addEventListener('click', () => pageFlip?.turnToPage(totalPages - 1));
+    window.addEventListener('mouseleave', () => {
+      if (!isPanning) return;
+      isPanning = false;
+      mainStage.classList.remove('panning');
+    });
 
-    function jumpToInput() {
+    function goToInputPage() {
+      if (!pageFlip) return;
       const val = parseInt(pageInput.value, 10);
-      if (pageFlip && val >= 1 && val <= totalPages) {
+      if (!isNaN(val) && val >= 1 && val <= totalPages) {
         pageFlip.turnToPage(val - 1);
+      } else {
+        pageInput.value = pageFlip.getCurrentPageIndex() + 1;
       }
     }
 
-    document.getElementById('btn-go').addEventListener('click', jumpToInput);
-    pageInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') jumpToInput();
+    document.getElementById('btn-first').addEventListener('click', () => {
+      if (pageFlip) pageFlip.turnToPage(0);
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (document.activeElement === pageInput) return;
-      if (e.key === 'ArrowRight') pageFlip?.flipNext();
-      if (e.key === 'ArrowLeft') pageFlip?.flipPrev();
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (pageFlip) pageFlip.flipPrev();
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (pageFlip) pageFlip.flipNext();
+    });
+
+    document.getElementById('btn-last').addEventListener('click', () => {
+      if (pageFlip) pageFlip.turnToPage(totalPages - 1);
+    });
+
+    document.getElementById('btn-go').addEventListener('click', goToInputPage);
+
+    pageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') goToInputPage();
     });
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
@@ -717,9 +730,13 @@
     });
 
     document.getElementById('btn-zoom-reset').addEventListener('click', () => {
-      panX = 0;
-      panY = 0;
       setZoom(1.0);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === pageInput) return;
+      if (e.key === 'ArrowLeft' && pageFlip) pageFlip.flipPrev();
+      if (e.key === 'ArrowRight' && pageFlip) pageFlip.flipNext();
     });
 
     initFlipbook();
