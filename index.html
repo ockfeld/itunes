@@ -48,8 +48,8 @@
       font-family: "MS Gothic";
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      height: 100%;
+      min-height: 100dvh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -65,6 +65,7 @@
       gap: 10px;
       font-size: 13px;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .brand {
@@ -131,6 +132,7 @@
       justify-content: center;
       gap: 4px;
       font-size: 11px;
+      flex-shrink: 0;
     }
 
     .az-bar button {
@@ -142,6 +144,7 @@
 
     main {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -177,6 +180,7 @@
       padding: 4px 10px;
       text-align: center;
       z-index: 2;
+      max-width: 100%;
     }
 
     #book-stage {
@@ -187,6 +191,8 @@
       transition: transform 0.15s ease;
       overflow: hidden;
       will-change: transform;
+      flex-shrink: 1;
+      min-height: 0;
     }
 
     main.panning #book-stage {
@@ -237,6 +243,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .footer-meta {
@@ -256,6 +263,68 @@
     footer a:hover {
       color: var(--accent);
       text-decoration: underline;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        padding: 5px 8px;
+        gap: 4px;
+        font-size: 11px;
+      }
+
+      .brand {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10.5px;
+      }
+
+      .controls {
+        gap: 3px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      button, input {
+        font-size: 10px;
+        padding: 2px 5px;
+      }
+
+      input[type="number"] {
+        width: 38px;
+        padding: 2px 2px;
+      }
+
+      .az-bar {
+        padding: 3px 6px;
+        gap: 2px;
+      }
+
+      .az-bar button {
+        padding: 1px 4px;
+        font-size: 9.5px;
+      }
+
+      main {
+        padding: 6px 6px;
+      }
+
+      #status-bar {
+        margin-top: 6px;
+        padding: 2px 6px;
+        font-size: 9.5px;
+      }
+
+      footer {
+        padding: 4px 8px;
+        font-size: 9px;
+      }
+
+      .footer-meta {
+        gap: 3px;
+        justify-content: center;
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -479,6 +548,34 @@
       return loadedParts;
     }
 
+    function computeFlipbookSize(aspect) {
+      const isMobileView = window.innerWidth <= 760;
+      const mainStyles = window.getComputedStyle(mainStage);
+      const padTop = parseFloat(mainStyles.paddingTop) || 0;
+      const padBottom = parseFloat(mainStyles.paddingBottom) || 0;
+      const statusHeight = statusBar ? statusBar.getBoundingClientRect().height : 24;
+      const statusMarginTop = parseFloat(window.getComputedStyle(statusBar).marginTop) || 6;
+
+      // Measure actual inner height of <main> so the flipbook + status bar never exceed it
+      const availableHeight =
+        mainStage.clientHeight -
+        padTop -
+        padBottom -
+        statusHeight -
+        statusMarginTop -
+        4;
+
+      const minAllowedHeight = isMobileView ? 140 : 280;
+      const maxAllowedHeight = isMobileView ? 540 : 700;
+      const targetHeight = Math.max(
+        minAllowedHeight,
+        Math.min(Math.floor(availableHeight), maxAllowedHeight)
+      );
+      const targetWidth = Math.round(targetHeight * aspect);
+
+      return { targetWidth, targetHeight, isMobileView };
+    }
+
     async function initFlipbook() {
       buildAZBar();
       try {
@@ -492,8 +589,7 @@
         const vp = firstPage.getViewport({ scale: 1 });
         const aspect = vp.width / vp.height;
 
-        const targetHeight = Math.min(window.innerHeight - 230, 700);
-        const targetWidth = Math.round(targetHeight * aspect);
+        const { targetWidth, targetHeight, isMobileView } = computeFlipbookSize(aspect);
 
         const fragment = document.createDocumentFragment();
         for (let i = 1; i <= totalPages; i++) {
@@ -509,9 +605,9 @@
           width: targetWidth,
           height: targetHeight,
           size: 'fixed',
-          minWidth: 280,
+          minWidth: isMobileView ? 120 : 280,
           maxWidth: 650,
-          minHeight: 380,
+          minHeight: isMobileView ? 140 : 380,
           maxHeight: 850,
           showCover: false,
           maxShadowOpacity: 0.45,
