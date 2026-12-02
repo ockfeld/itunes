@@ -396,9 +396,9 @@
   <script>
     // Update filenames here if your split PDFs use a different naming scheme
     const PDF_PARTS = [
-      { id: 'part1', url: 'library_part1_2.pdf' },
-      { id: 'part2', url: 'library_part2_2.pdf' },
-      { id: 'part3', url: 'library_part3_2.pdf' }
+      { id: 'part1', url: 'library_part1_2.pdf', label: 'library_part1.pdf' },
+      { id: 'part2', url: 'library_part2_2.pdf', label: 'library_part2.pdf' },
+      { id: 'part3', url: 'library_part3_2.pdf', label: 'library_part3.pdf' }
     ];
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -537,12 +537,12 @@
       const loadedParts = [];
       for (let i = 0; i < PDF_PARTS.length; i++) {
         const part = PDF_PARTS[i];
-        statusBar.textContent = `Loading ${part.url} (${i + 1}/${PDF_PARTS.length})...`;
+        statusBar.textContent = `Loading ${part.label} (${i + 1}/${PDF_PARTS.length})...`;
         try {
           const doc = await pdfjsLib.getDocument(part.url).promise;
           loadedParts.push({ ...part, doc, numPages: doc.numPages });
         } catch (partErr) {
-          throw new Error(`Failed on ${part.url}: ${partErr.message || partErr}`);
+          throw new Error(`Failed on ${part.label}: ${partErr.message || partErr}`);
         }
       }
 
