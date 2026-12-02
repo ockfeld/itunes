@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="preload" href="MS-Gothic.woff2" as="font" type="font/woff2" crossorigin />
   <title>ockfeld // iTunes Library Archive (170 Pages)</title>
   <style>
     @font-face {
@@ -361,13 +360,13 @@
       <button id="btn-zoom-out" title="Zoom Out">-</button>
       <button id="btn-zoom-reset" title="Reset Zoom">100%</button>
       <button id="btn-zoom-in" title="Zoom In">+</button>
-      <a href="library_part1_2.pdf" download style="text-decoration:none;">
+      <a href="library_part1.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.1</button>
       </a>
-      <a href="library_part2_2.pdf" download style="text-decoration:none;">
+      <a href="library_part2.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.2</button>
       </a>
-      <a href="library_part3_2.pdf" download style="text-decoration:none;">
+      <a href="library_part3.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.3</button>
       </a>
     </div>
@@ -379,7 +378,7 @@
     <div id="book-stage">
       <div id="flipbook"></div>
     </div>
-    <div id="status-bar">Loading library PDF parts...</div>
+    <div id="status-bar">Loading library_part1...</div>
   </main>
 
   <footer>
@@ -394,11 +393,10 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
 
   <script>
-    // Update filenames here if your split PDFs use a different naming scheme
     const PDF_PARTS = [
-      { id: 'part1', url: 'library_part1_2.pdf', label: 'library_part1.pdf' },
-      { id: 'part2', url: 'library_part2_2.pdf', label: 'library_part2.pdf' },
-      { id: 'part3', url: 'library_part3_2.pdf', label: 'library_part3.pdf' }
+      { id: 'part1', url: 'library_part1.pdf', label: 'library_part1.pdf' },
+      { id: 'part2', url: 'library_part2.pdf', label: 'library_part2.pdf' },
+      { id: 'part3', url: 'library_part3.pdf', label: 'library_part3.pdf' }
     ];
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -407,14 +405,14 @@
     const ALPHABET_INDEX = [
       { label: 'A', page: 1 },
       { label: 'B', page: 11 },
-      { label: 'C', page: 22 },
+      { label: 'C', page: 21 },
       { label: 'D', page: 31 },
-      { label: 'E', page: 39 },
-      { label: 'F', page: 43 },
+      { label: 'E', page: 38 },
+      { label: 'F', page: 42 },
       { label: 'G', page: 49 },
       { label: 'H', page: 54 },
       { label: 'I', page: 62 },
-      { label: 'J', page: 67 },
+      { label: 'J', page: 66 },
       { label: 'K', page: 69 },
       { label: 'L', page: 73 },
       { label: 'M', page: 82 },
@@ -423,15 +421,15 @@
       { label: 'P', page: 104 },
       { label: 'Q', page: 112 },
       { label: 'R', page: 112 },
-      { label: 'S', page: 120 },
+      { label: 'S', page: 119 },
       { label: 'T', page: 138 },
-      { label: 'U', page: 149 },
+      { label: 'U', page: 148 },
       { label: 'V', page: 151 },
       { label: 'W', page: 152 },
-      { label: 'Y', page: 158 },
+      { label: 'X', page: 157 },
+      { label: 'Y', page: 157 },
       { label: 'Z', page: 159 },
-      { label: 'RU/JP/KR', page: 160 },
-      { label: '0-9', page: 167 }
+      { label: '#', page: 160 }
     ];
 
     // Maps global 1-based page number -> { doc, localPage }
