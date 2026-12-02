@@ -8,9 +8,17 @@
   <title>ockfeld // iTunes Library Archive (171 Pages)</title>
   <style>
     @font-face {
-      font-family: "MS Gothic";
+      font-family: "OckfeldMSGothic";
       src: url("MS-Gothic.woff2") format("woff2");
       font-weight: normal;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "OckfeldMSGothic";
+      src: url("MS-Gothic.woff2") format("woff2");
+      font-weight: bold;
       font-style: normal;
       font-display: block;
     }
@@ -26,6 +34,7 @@
       --muted: #3f463e;        /* Secondary / muted slate text */
       --accent: #000000;       /* Bold black active accent */
       --header-title: #e3e8e1; /* Light title text on dark olive header */
+      --font-archive: "MS Gothic", "ＭＳ ゴシック", "OckfeldMSGothic";
     }
 
     * {
@@ -45,7 +54,10 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: "MS Gothic";
+      font-family: var(--font-archive);
+      font-weight: normal;
+      font-style: normal;
+      font-synthesis: none;
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
@@ -92,7 +104,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       box-shadow: inset 1px 1px 0 var(--bevel);
-      font-family: "MS Gothic";
+      font-family: var(--font-archive);
+      font-synthesis: none;
       font-size: 12px;
       padding: 4px 8px;
       cursor: pointer;
