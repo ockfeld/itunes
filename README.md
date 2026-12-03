@@ -4,7 +4,7 @@ A lightweight, retro-styled interactive flipbook viewer for browsing a 1,020-alb
 
 ## Features
 
-* **Multi-Part PDF Stitching:** Seamlessly loads and maps `library_part1_2.pdf`, `library_part2_2.pdf`, and `library_part3_2.pdf` into a single continuous 170-page flipbook using **PDF.js** and **StPageFlip**.
+* **Multi-Part PDF Stitching:** Seamlessly loads and maps `library_part1.pdf`, `library_part2.pdf`, and `library_part3.pdf` into a single continuous 170-page flipbook using **PDF.js** and **StPageFlip**.
 * **On-Demand Page Rendering:** Renders only nearby pages around the active spread for fast initial load times and low memory usage.
 * **Responsive Mobile Scaling:** Adapts the flipbook stage, single-page/spread layout, and header/index controls to narrow viewports and dynamic mobile browser bars (`dvh` / `svh` and `viewport-fit=cover`) without clipping pages or overflowing horizontally.
 * **Alphabetical & Direct Navigation:** Jump instantly via the A–Z / `RU/JP/KR` / `0-9` index bar, page number input, arrow keys, swipe/tap gestures, or page-corner clicks.
@@ -24,7 +24,7 @@ A lightweight, retro-styled interactive flipbook viewer for browsing a 1,020-alb
 ```text
 ├── index.html            # Flipbook viewer, responsive styling, and navigation logic
 ├── MS-Gothic.woff2       # Self-hosted MS Gothic web font
-├── library_part1_2.pdf   # Archive Part 1
-├── library_part2_2.pdf   # Archive Part 2
-├── library_part3_2.pdf   # Archive Part 3
+├── library_part1.pdf   # Archive Part 1
+├── library_part2.pdf   # Archive Part 2
+├── library_part3.pdf   # Archive Part 3
 └── favicon.ico           # Browser tab icon
