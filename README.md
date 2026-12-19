@@ -2,7 +2,17 @@
 
 A lightweight, retro-styled interactive flipbook viewer for browsing a 1,020-album, 170-page iTunes Library PDF archive directly in the browser across desktop and mobile viewports.
 
-## Features
+## Project Structure
+
+```text
+├── index.html            # Flipbook viewer, responsive styling, and navigation logic
+├── MS-Gothic.woff2       # Self-hosted MS Gothic web font
+├── library_part1.pdf   # Archive Part 1
+├── library_part2.pdf   # Archive Part 2
+├── library_part3.pdf   # Archive Part 3
+└── favicon.ico           # Browser tab icon
+```
+## Overview
 
 * **Multi-Part PDF Stitching:** Seamlessly loads and maps `library_part1.pdf`, `library_part2.pdf`, and `library_part3.pdf` into a single continuous 170-page flipbook using **PDF.js** and **StPageFlip**.
 * **On-Demand Page Rendering:** Renders only nearby pages around the active spread for fast initial load times and low memory usage.
@@ -19,16 +29,6 @@ A lightweight, retro-styled interactive flipbook viewer for browsing a 1,020-alb
 * **Touch Pan vs. Page Turn:** Uses `touch-action: none` on the interactive zoom/pan canvas when zoomed above `100%` so single-finger drags pan across album pages smoothly instead of triggering browser scroll or premature page turns.
 * **Canvas Resolution Cap:** Scales PDF.js render DPI relative to `window.devicePixelRatio` (clamped for mobile memory safety) to keep small album text legible on high-DPI screens without exhausting mobile GPU/RAM limits.
 
-## Project Structure
-
-```text
-├── index.html            # Flipbook viewer, responsive styling, and navigation logic
-├── MS-Gothic.woff2       # Self-hosted MS Gothic web font
-├── library_part1.pdf   # Archive Part 1
-├── library_part2.pdf   # Archive Part 2
-├── library_part3.pdf   # Archive Part 3
-└── favicon.ico           # Browser tab icon
-```
 
 
 ## License
