@@ -28,3 +28,9 @@ A lightweight, retro-styled interactive flipbook viewer for browsing a 1,020-alb
 ├── library_part2.pdf   # Archive Part 2
 ├── library_part3.pdf   # Archive Part 3
 └── favicon.ico           # Browser tab icon
+```
+
+
+## License
+
+© 2026 Också Stewart (`ockfeld`). All rights reserved.
