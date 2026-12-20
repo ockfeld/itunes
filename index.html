@@ -126,6 +126,19 @@
       cursor: not-allowed;
     }
 
+    button.active {
+      background: var(--accent);
+      color: var(--header-title);
+      border-color: var(--accent);
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.5);
+      font-weight: bold;
+    }
+
+    button.active:hover:not(:disabled) {
+      background: #222622;
+      color: #ffffff;
+    }
+
     input[type="number"] {
       background: #d8ded6;
       width: 58px;
@@ -360,6 +373,7 @@
       <button id="btn-zoom-out" title="Zoom Out">-</button>
       <button id="btn-zoom-reset" title="Reset Zoom">100%</button>
       <button id="btn-zoom-in" title="Zoom In">+</button>
+      <button id="btn-scramble" type="button" title="Toggle Page Scramble" aria-pressed="false">SCRAMBLE</button>
       <a href="library_part1.pdf" download style="text-decoration:none;">
         <button type="button">PDF PT.1</button>
       </a>
@@ -433,7 +447,8 @@
       { label: '#', page: 166 }
     ];
 
-    // Maps global 1-based page number -> { doc, localPage }
+    // Original sequential page map vs active (possibly scrambled) page map
+    let originalPageMap = [];
     let pageMap = [];
     let pageFlip = null;
     let totalPages = 170;
@@ -443,6 +458,8 @@
     let isPanning = false;
     let panStartX = 0;
     let panStartY = 0;
+    let isScrambled = false;
+    let readyStatusText = '';
     const renderedPages = new Set();
     const renderingPages = new Set();
 
@@ -452,6 +469,7 @@
     const pageTotalEl = document.getElementById('page-total');
     const bookStage = document.getElementById('book-stage');
     const mainStage = document.getElementById('main-stage');
+    const scrambleBtn = document.getElementById('btn-scramble');
 
     function isZoomedIn() {
       return currentZoom > 1.001;
@@ -488,6 +506,96 @@
       });
     }
 
+    function clearRenderedPages() {
+      renderedPages.clear();
+      renderingPages.clear();
+      const wrappers = document.querySelectorAll('.page-wrapper');
+      wrappers.forEach((wrapper, idx) => {
+        const slotNum = idx + 1;
+        wrapper.innerHTML = `<div class="page-loading">LOADING PAGE ${slotNum}...</div>`;
+      });
+    }
+
+    function shuffleWithRandomDegree(items) {
+      const arr = items.slice();
+      const modeRoll = Math.random();
+
+      if (modeRoll < 0.35) {
+        // Degree: Light partial swap (15%–35% of pages swapped)
+        const swapRatio = 0.15 + Math.random() * 0.2;
+        const swaps = Math.max(1, Math.floor(arr.length * swapRatio));
+        for (let i = 0; i < swaps; i++) {
+          const a = Math.floor(Math.random() * arr.length);
+          const b = Math.floor(Math.random() * arr.length);
+          [arr[a], arr[b]] = [arr[b], arr[a]];
+        }
+        return { arr, label: 'LIGHT SWAP' };
+      } else if (modeRoll < 0.65) {
+        // Degree: Chunk / block shuffle
+        const chunkSize = 4 + Math.floor(Math.random() * 11); // 4–14 pages per chunk
+        const chunks = [];
+        for (let i = 0; i < arr.length; i += chunkSize) {
+          chunks.push(arr.slice(i, i + chunkSize));
+        }
+        for (let i = chunks.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chunks[i], chunks[j]] = [chunks[j], chunks[i]];
+        }
+        return { arr: chunks.flat(), label: `CHUNK (${chunkSize}P)` };
+      } else if (modeRoll < 0.85) {
+        // Degree: Riffle / interleaved shuffle (1–3 passes)
+        const passes = 1 + Math.floor(Math.random() * 3);
+        let result = arr;
+        for (let p = 0; p < passes; p++) {
+          const mid = Math.floor(result.length / 2) + Math.floor((Math.random() - 0.5) * 16);
+          const left = result.slice(0, mid);
+          const right = result.slice(mid);
+          const next = [];
+          while (left.length || right.length) {
+            if (left.length && (!right.length || Math.random() < 0.5)) {
+              next.push(left.shift());
+            } else if (right.length) {
+              next.push(right.shift());
+            }
+          }
+          result = next;
+        }
+        return { arr: result, label: `RIFFLE (${passes}X)` };
+      } else {
+        // Degree: Full Fisher–Yates chaos shuffle
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return { arr, label: 'FULL CHAOS' };
+      }
+    }
+
+    function toggleScramble() {
+      if (!pageFlip || originalPageMap.length === 0) return;
+
+      isScrambled = !isScrambled;
+      scrambleBtn.classList.toggle('active', isScrambled);
+      scrambleBtn.setAttribute('aria-pressed', String(isScrambled));
+
+      clearRenderedPages();
+
+      if (isScrambled) {
+        const { arr, label } = shuffleWithRandomDegree(originalPageMap);
+        pageMap = arr;
+        const currentIdx = pageFlip.getCurrentPageIndex();
+        renderNearbyPages(currentIdx);
+        statusBar.textContent = `SCRAMBLE ON // DEGREE: ${label}`;
+      } else {
+        pageMap = originalPageMap.slice();
+        const randomIndex = Math.floor(Math.random() * totalPages);
+        pageFlip.turnToPage(randomIndex);
+        pageInput.value = randomIndex + 1;
+        renderNearbyPages(randomIndex);
+        statusBar.textContent = `SCRAMBLE OFF // ORDER RESTORED (LANDED ON P.${randomIndex + 1})`;
+      }
+    }
+
     async function renderPdfPage(pageNum) {
       if (pageNum < 1 || pageNum > totalPages) return;
       if (renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
@@ -502,12 +610,17 @@
         const wrapper = document.querySelector(`.page-wrapper[data-page="${pageNum}"]`);
         if (!wrapper) return;
 
+        // Guard against stale render completing after a scramble toggle
+        if (pageMap[pageNum - 1] !== entry) return;
+
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         canvas.width = viewport.width;
         canvas.height = viewport.height;
 
         await page.render({ canvasContext: ctx, viewport }).promise;
+
+        if (pageMap[pageNum - 1] !== entry) return;
 
         wrapper.innerHTML = '';
         wrapper.appendChild(canvas);
@@ -545,10 +658,10 @@
         }
       }
 
-      pageMap = [];
+      originalPageMap = [];
       loadedParts.forEach(part => {
         for (let p = 1; p <= part.numPages; p++) {
-          pageMap.push({
+          originalPageMap.push({
             doc: part.doc,
             localPage: p,
             url: part.url,
@@ -557,6 +670,7 @@
         }
       });
 
+      pageMap = originalPageMap.slice();
       return loadedParts;
     }
 
@@ -639,7 +753,8 @@
         const partSummary = loadedParts
           .map((p, idx) => `PT.${idx + 1}: ${p.numPages}P`)
           .join(' // ');
-        statusBar.textContent = `READY (${partSummary}) // CLICK CORNERS, DRAG, OR USE ARROWS`;
+        readyStatusText = `READY (${partSummary}) // CLICK CORNERS, DRAG, OR USE ARROWS`;
+        statusBar.textContent = readyStatusText;
       } catch (err) {
         statusBar.textContent =
           `ERROR: ${err.message}. Check filenames, file sizes, and HTTP/GitHub Pages hosting.`;
@@ -731,6 +846,8 @@
     document.getElementById('btn-zoom-reset').addEventListener('click', () => {
       setZoom(1.0);
     });
+
+    scrambleBtn.addEventListener('click', toggleScramble);
 
     window.addEventListener('keydown', (e) => {
       if (document.activeElement === pageInput) return;
