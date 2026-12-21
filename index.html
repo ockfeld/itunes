@@ -585,10 +585,11 @@
       }
     }
 
-    function updateScrambleStatus(pageNum) {
+    function updateScrambleStatus(slotPageNum) {
       if (!isScrambled) return;
-      const suffix = scrambleDegreeLabel ? ` // DEGREE: ${scrambleDegreeLabel}` : '';
-      statusBar.textContent = `SCRAMBLE ON // P.${pageNum}${suffix}`;
+      const entry = pageMap[slotPageNum - 1];
+      const pdfPageNum = entry ? entry.localPage : slotPageNum;
+      statusBar.textContent = `SCRAMBLE ON // DEGREE: ${scrambleDegreeLabel} (P.${pdfPageNum})`;
     }
 
     function toggleScramble() {
