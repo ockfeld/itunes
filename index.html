@@ -472,6 +472,7 @@
     let panStartX = 0;
     let panStartY = 0;
     let isScrambled = false;
+    let scrambleDegreeLabel = '';
     let readyStatusText = '';
     const renderedPages = new Set();
     const renderingPages = new Set();
@@ -584,6 +585,12 @@
       }
     }
 
+    function updateScrambleStatus(pageNum) {
+      if (!isScrambled) return;
+      const suffix = scrambleDegreeLabel ? ` // DEGREE: ${scrambleDegreeLabel}` : '';
+      statusBar.textContent = `SCRAMBLE ON // P.${pageNum}${suffix}`;
+    }
+
     function toggleScramble() {
       if (!pageFlip || originalPageMap.length === 0) return;
 
@@ -596,10 +603,12 @@
       if (isScrambled) {
         const { arr, label } = shuffleWithRandomDegree(originalPageMap);
         pageMap = arr;
+        scrambleDegreeLabel = label;
         const currentIdx = pageFlip.getCurrentPageIndex();
         renderNearbyPages(currentIdx);
-        statusBar.textContent = `SCRAMBLE ON // DEGREE: ${label}`;
+        updateScrambleStatus(currentIdx + 1);
       } else {
+        scrambleDegreeLabel = '';
         pageMap = originalPageMap.slice();
         const randomIndex = Math.floor(Math.random() * totalPages);
         pageFlip.turnToPage(randomIndex);
@@ -760,6 +769,7 @@
           const pageNum = e.data + 1;
           pageInput.value = pageNum;
           renderNearbyPages(e.data);
+          updateScrambleStatus(pageNum);
         });
 
         renderNearbyPages(0);
