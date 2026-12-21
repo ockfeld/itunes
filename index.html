@@ -588,8 +588,8 @@
     function updateScrambleStatus(slotPageNum) {
       if (!isScrambled) return;
       const entry = pageMap[slotPageNum - 1];
-      const pdfPageNum = entry ? entry.localPage : slotPageNum;
-      statusBar.textContent = `SCRAMBLE ON // DEGREE: ${scrambleDegreeLabel} (P.${pdfPageNum})`;
+      const displayPageNum = entry ? entry.globalPage : slotPageNum;
+      statusBar.textContent = `SCRAMBLE ON // DEGREE: ${scrambleDegreeLabel} (P.${displayPageNum})`;
     }
 
     function toggleScramble() {
@@ -682,11 +682,13 @@
       }
 
       originalPageMap = [];
+      let globalCounter = 1;
       loadedParts.forEach(part => {
         for (let p = 1; p <= part.numPages; p++) {
           originalPageMap.push({
             doc: part.doc,
             localPage: p,
+            globalPage: globalCounter++,
             url: part.url,
             partId: part.id
           });
