@@ -554,7 +554,7 @@
           const j = Math.floor(Math.random() * (i + 1));
           [chunks[i], chunks[j]] = [chunks[j], chunks[i]];
         }
-        return { arr: chunks.flat(), label: `CHOP w/ SCREW ON THE SIDE (${chunkSize}P)` };
+        return { arr: chunks.flat(), label: `CHOP w/ SCREW ON SIDE (${chunkSize}P)` };
       } else if (modeRoll < 0.85) {
         // Degree: Riffle / interleaved shuffle (1–3 passes)
         const passes = 1 + Math.floor(Math.random() * 3);
