@@ -152,12 +152,64 @@
       color: #ffffff;
     }
 
+    .page-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     input[type="number"] {
       background: #d8ded6;
-      width: 58px;
+      width: 68px;
       text-align: center;
       cursor: text;
       box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18);
+      -moz-appearance: textfield;
+      padding-right: 20px;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      width: 16px;
+      height: 22px;
+      margin: 0;
+      margin-right: -18px;
+      cursor: pointer;
+      background-color: var(--tab-inactive);
+      background-image:
+        linear-gradient(to bottom, var(--border) 0 1px, transparent 1px calc(50% - 0.5px), var(--border) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(135deg, transparent 50%, var(--text) 50%),
+        linear-gradient(225deg, transparent 50%, var(--text) 50%),
+        linear-gradient(45deg, transparent 50%, var(--text) 50%),
+        linear-gradient(315deg, transparent 50%, var(--text) 50%);
+      background-size:
+        100% 100%,
+        5px 5px,
+        5px 5px,
+        5px 5px,
+        5px 5px;
+      background-position:
+        0 0,
+        calc(50% - 2.5px) 3px,
+        calc(50% + 2.5px) 3px,
+        calc(50% - 2.5px) calc(100% - 3px),
+        calc(50% + 2.5px) calc(100% - 3px);
+      background-repeat: no-repeat;
+      border-left: 1px solid var(--border);
+      box-shadow: inset 1px 1px 0 var(--bevel);
+      opacity: 1;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button:hover {
+      background-color: var(--bg);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
     }
 
     .az-bar {
@@ -329,8 +381,14 @@
       }
 
       input[type="number"] {
-        width: 38px;
-        padding: 2px 2px;
+        width: 50px;
+        padding: 2px 16px 2px 2px;
+      }
+
+      input[type="number"]::-webkit-inner-spin-button {
+        width: 14px;
+        height: 18px;
+        margin-right: -15px;
       }
 
       .az-bar {
@@ -377,9 +435,11 @@
     <div class="controls">
       <button id="btn-first" title="First Page">|&lt;</button>
       <button id="btn-prev" title="Previous Page (Left Arrow)">&lt; PREV</button>
-      <span>PAGE</span>
-      <input type="number" id="page-input" min="1" max="170" value="1" />
-      <span id="page-total">/ 170</span>
+      <span class="page-stepper">
+        <span>PAGE</span>
+        <input type="number" id="page-input" min="1" max="170" value="1" />
+        <span id="page-total">/ 170</span>
+      </span>
       <button id="btn-go">GO</button>
       <button id="btn-next" title="Next Page (Right Arrow)">NEXT &gt;</button>
       <button id="btn-last" title="Last Page">&gt;|</button>
