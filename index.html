@@ -158,58 +158,64 @@
       gap: 4px;
     }
 
-    input[type="number"] {
+    .page-box {
+      display: inline-flex;
+      align-items: stretch;
       background: #d8ded6;
-      width: 68px;
+      border: 1px solid var(--border);
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    input[type="number"] {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      width: 40px;
       text-align: center;
       cursor: text;
-      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18);
       -moz-appearance: textfield;
-      padding-right: 20px;
+      padding: 4px 4px;
     }
 
-    input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      appearance: none;
-      position: relative;
-      width: 16px;
-      height: 22px;
-      margin: 0;
-      margin-right: -18px;
-      cursor: pointer;
-      background-color: var(--tab-inactive);
-      background-image:
-        linear-gradient(to bottom, var(--border) 0 1px, transparent 1px calc(50% - 0.5px), var(--border) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-        linear-gradient(135deg, transparent 50%, var(--text) 50%),
-        linear-gradient(225deg, transparent 50%, var(--text) 50%),
-        linear-gradient(45deg, transparent 50%, var(--text) 50%),
-        linear-gradient(315deg, transparent 50%, var(--text) 50%);
-      background-size:
-        100% 100%,
-        5px 5px,
-        5px 5px,
-        5px 5px,
-        5px 5px;
-      background-position:
-        0 0,
-        calc(50% - 2.5px) 3px,
-        calc(50% + 2.5px) 3px,
-        calc(50% - 2.5px) calc(100% - 3px),
-        calc(50% + 2.5px) calc(100% - 3px);
-      background-repeat: no-repeat;
-      border-left: 1px solid var(--border);
-      box-shadow: inset 1px 1px 0 var(--bevel);
-      opacity: 1;
-    }
-
-    input[type="number"]::-webkit-inner-spin-button:hover {
-      background-color: var(--bg);
-    }
-
+    input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
       appearance: none;
       margin: 0;
+    }
+
+    .page-spin {
+      display: inline-flex;
+      flex-direction: column;
+      width: 14px;
+      border-left: 1px solid var(--border);
+      background: var(--tab-inactive);
+      box-shadow: inset 1px 1px 0 var(--bevel);
+    }
+
+    .page-spin button {
+      flex: 1;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      min-height: 0;
+      line-height: 1;
+      font-size: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .page-spin button + button {
+      border-top: 1px solid var(--border);
+    }
+
+    .page-spin button:hover:not(:disabled) {
+      background: var(--bg);
+      color: var(--accent);
+      font-weight: bold;
     }
 
     .az-bar {
@@ -381,14 +387,16 @@
       }
 
       input[type="number"] {
-        width: 50px;
-        padding: 2px 16px 2px 2px;
+        width: 30px;
+        padding: 2px 2px;
       }
 
-      input[type="number"]::-webkit-inner-spin-button {
-        width: 14px;
-        height: 18px;
-        margin-right: -15px;
+      .page-spin {
+        width: 12px;
+      }
+
+      .page-spin button {
+        font-size: 6.5px;
       }
 
       .az-bar {
@@ -437,7 +445,13 @@
       <button id="btn-prev" title="Previous Page (Left Arrow)">&lt; PREV</button>
       <span class="page-stepper">
         <span>PAGE</span>
-        <input type="number" id="page-input" min="1" max="170" value="1" />
+        <span class="page-box">
+          <input type="number" id="page-input" min="1" max="170" value="1" />
+          <span class="page-spin" aria-hidden="true">
+            <button type="button" id="btn-page-up" tabindex="-1" title="Increment Page">&#9650;</button>
+            <button type="button" id="btn-page-down" tabindex="-1" title="Decrement Page">&#9660;</button>
+          </span>
+        </span>
         <span id="page-total">/ 170</span>
       </span>
       <button id="btn-go">GO</button>
@@ -920,6 +934,20 @@
     pageInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') goToInputPage();
     });
+
+    function stepPageInput(delta) {
+      if (!pageInput) return;
+      const min = parseInt(pageInput.min, 10) || 1;
+      const max = parseInt(pageInput.max, 10) || totalPages;
+      const cur = parseInt(pageInput.value, 10);
+      const base = isNaN(cur) ? min : cur;
+      const next = Math.min(Math.max(base + delta, min), max);
+      pageInput.value = next;
+      if (pageFlip) pageFlip.turnToPage(next - 1);
+    }
+
+    document.getElementById('btn-page-up').addEventListener('click', () => stepPageInput(1));
+    document.getElementById('btn-page-down').addEventListener('click', () => stepPageInput(-1));
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
       setZoom(currentZoom + 0.15);
